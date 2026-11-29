@@ -1,13 +1,12 @@
 import { useCallback, useRef, useState } from 'react'
-import { MaterialPreview } from '../applications/material-preview/MaterialPreview'
 import { useDesktopShell } from '../state/useDesktopShell'
+import { WindowLayer } from '../windows/WindowLayer'
 import { DesktopContextMenu } from './DesktopContextMenu'
 import { DesktopShortcuts } from './DesktopShortcuts'
 import { Taskbar } from './Taskbar'
 import './desktop.css'
 
 export function Desktop() {
-  const preview = useDesktopShell((state) => state.preview)
   const selectShortcut = useDesktopShell((state) => state.selectShortcut)
   const refreshDesktop = useDesktopShell((state) => state.refreshDesktop)
   const workspace = useRef<HTMLDivElement>(null)
@@ -44,9 +43,7 @@ export function Desktop() {
         }}
       >
         <DesktopShortcuts />
-        <div className="desktop-workspace__stage">
-          {preview === 'visible' && <MaterialPreview />}
-        </div>
+        <WindowLayer workspaceRef={workspace} />
       </div>
       <Taskbar />
       {menu && (

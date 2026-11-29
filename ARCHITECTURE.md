@@ -5,18 +5,26 @@ React mounts the desktop through `src/main.tsx`. Vite serves and bundles the Typ
 | Area | Responsibility |
 | --- | --- |
 | `src/desktop/` | Full-viewport desktop shell, workspace, shortcut grid, taskbar, clock display, and desktop context menu |
-| `src/windows/` | Window frame and title-bar controls. The window manager belongs here when introduced. |
-| `src/applications/material-preview/` | Temporary Phase 1 controls for frame appearance and glass tint |
+| `src/windows/` | Shared chrome, workspace window layer, pointer gestures, and bounds calculations |
+| `src/applications/` | Window registration and application contents. Material Preview remains the only implemented application. |
 | `src/system/` | System services and configuration for preview defaults, fictional shortcuts, and fixed UTC clock/date formatting |
-| `src/state/` | In-memory Zustand stores for shell selection and application visibility, and for preview appearance and tint |
+| `src/state/` | In-memory Zustand stores for shell selection, window management, and preview appearance and tint |
 | `src/design/` | Shared CSS tokens and reusable materials |
 | `src/assets/` | Local fictional assets, including the estuary wallpaper and original shortcut and launcher icons |
 | `src/utilities/` | Shared utilities for stable radio option IDs and viewport-bounded menu placement |
 | `src/types/` | Shared TypeScript domain definitions |
 
-The shell divides the viewport into a workspace and a 49 px taskbar. The workspace places the shortcuts along the upper-left edge and reserves space for the preview. The shell store begins with the preview closed. Activation opens it, and the pinned taskbar button opens, hides, or restores it. A hidden preview retains its running indicator. The preview store retains appearance and tint while the window is hidden, and the frame exposes those settings to the material CSS through data attributes. Both stores reset on browser reload.
+The shell divides the viewport into a workspace and a 49 px taskbar. The workspace contains the upper-left shortcuts and a clipped window layer. The context menu sits above that layer. The shell records shortcut selection, while the window manager owns application lifecycle.
 
-The context menu opens on the empty workspace or with the keyboard when the workspace has focus. It measures its bounds before display, repositions on resize, and dismisses on outside pointer input or Escape. Refresh clears transient shortcut selection while preserving application visibility and preview preferences. The live clock uses a fixed English display format and UTC. Motion is a declared dependency reserved for future interaction work.
+## Window management
+
+Applications register a launch specification, an icon, and a frame adapter. The adapter supplies content to the reusable `WindowFrame`. The manager is independent of the application registry. Launch specifications supply minimum dimensions and may request a single instance. The taskbar uses the registry and manager to show pinned and running applications, and to open, focus, minimize, or restore their windows.
+
+The Zustand manager keeps an ordered window list. Each record has an ID, application ID, title, normal bounds, minimum size, display mode, and minimized state. Stack order comes from the list and the last non-minimized window is active. Current bounds come from the normal bounds or the active snap mode and the measured workspace. A smaller workspace temporarily caps size and position. Side snapping uses exactly half of the workspace and may take precedence over a preferred minimum size on narrow viewports.
+
+Window frames keep their DOM order during focus changes, with CSS controlling stacking. Pointer capture, a movement threshold, and animation-frame batching drive drag and resize. The manager tracks the transient snap target and captures normal bounds before applying a snap. Minimizing keeps application contents mounted and makes the frame inert. Closing removes the window. Preview appearance and tint remain in their own store and affect presentation while actual focus stays with the window manager. The in-memory stores reset on reload.
+
+The context menu opens on the empty workspace or with the keyboard when the workspace has focus. It measures its bounds before display, repositions on resize, and dismisses on outside pointer input or Escape. Refresh clears transient shortcut selection and preserves windows and preview preferences. The live clock uses a fixed English display format and UTC. Motion remains reserved for future interaction work.
 
 ## Planned virtual filesystem
 
@@ -24,4 +32,4 @@ A later phase can introduce a virtual filesystem service that resolves virtual p
 
 ## Development
 
-Use `npm install --cache .npm` to install declared dependencies and `npm run dev` to start the loopback development server. Run `npm run typecheck` and `npm run build` to validate the project.
+Use `npm install --cache .npm` to install declared dependencies and `npm run dev` to start the loopback development server. Run `npm test`, `npm run typecheck`, and `npm run build` to validate the project.

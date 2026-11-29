@@ -1,9 +1,10 @@
-import { useId } from 'react'
+import { memo, useId } from 'react'
 import { useMaterialPreview } from '../../state/useMaterialPreview'
 import { glassTints, previewDefaults } from '../../system/materialPreview'
 import type { FrameAppearance } from '../../types/material'
 import { optionId } from '../../utilities/id'
 import { WindowFrame } from '../../windows/WindowFrame'
+import type { ManagedFrameProps } from '../../windows/WindowFrame'
 import './material-preview.css'
 
 const appearances: ReadonlyArray<{ value: FrameAppearance; label: string }> = [
@@ -11,14 +12,24 @@ const appearances: ReadonlyArray<{ value: FrameAppearance; label: string }> = [
   { value: 'inactive', label: 'Inactive' },
 ]
 
-export function MaterialPreview() {
+export const MaterialPreviewWindow = memo(function MaterialPreviewWindow(props: ManagedFrameProps) {
+  const appearance = useMaterialPreview((state) => state.appearance)
+  const tint = useMaterialPreview((state) => state.tint)
+  return (
+    <WindowFrame {...props} appearance={appearance} tint={tint}>
+      <MaterialPreview />
+    </WindowFrame>
+  )
+})
+
+const MaterialPreview = memo(function MaterialPreview() {
   const { appearance, tint, setAppearance, setTint, reset } = useMaterialPreview()
   const appearanceGroup = useId()
   const tintGroup = useId()
   const atDefaults = appearance === previewDefaults.appearance && tint === previewDefaults.tint
 
   return (
-    <WindowFrame title="Material Preview" appearance={appearance} tint={tint}>
+    <>
       <div className="material-preview">
         <fieldset className="material-preview__row">
           <legend>Window frame</legend>
@@ -55,6 +66,6 @@ export function MaterialPreview() {
       <footer className="material-preview__footer">
         <button className="control-tactile" type="button" disabled={atDefaults} onClick={reset}>Reset</button>
       </footer>
-    </WindowFrame>
+    </>
   )
-}
+})

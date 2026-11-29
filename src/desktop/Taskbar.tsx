@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
+import { useShallow } from 'zustand/react/shallow'
+import { windowApplications } from '../applications/windowApplications'
+import type { WindowApplication } from '../applications/windowApplications'
 import launcherIcon from '../assets/icons/vitravell.svg'
-import { useDesktopShell } from '../state/useDesktopShell'
+import { activeWindow, taskbarWindow, useWindowManager, windowManager } from '../state/useWindowManager'
 import { formatDesktopClock } from '../system/desktopClock'
-import { materialPreviewShortcut } from '../system/desktopShortcuts'
 import './taskbar.css'
 
 function DesktopClock() {
@@ -24,10 +26,7 @@ function DesktopClock() {
 }
 
 export function Taskbar() {
-  const preview = useDesktopShell((state) => state.preview)
-  const togglePreview = useDesktopShell((state) => state.togglePreview)
-  const { label, icon } = materialPreviewShortcut
-  const action = preview === 'visible' ? 'Hide' : preview === 'hidden' ? 'Restore' : 'Open'
+  const runningApps = useWindowManager(useShallow((state) => state.windows.map((window) => window.applicationId)))
 
   return (
     <footer className="taskbar material-glass material-taskbar" aria-label="Taskbar">
@@ -40,22 +39,37 @@ export function Taskbar() {
       >
         <img src={launcherIcon} alt="" draggable={false} />
       </button>
-      <div className="taskbar__apps" role="group" aria-label="Pinned applications">
-        <button
-          type="button"
-          className="taskbar__button taskbar__app"
-          aria-pressed={preview === 'visible'}
-          data-running={preview !== 'closed'}
-          title={`${action} ${label}`}
-          onClick={togglePreview}
-        >
-          <img src={icon} alt="" draggable={false} />
-          <span>{label}</span>
-        </button>
+      <div className="taskbar__apps" role="group" aria-label="Taskbar applications">
+        {Object.values(windowApplications).map((application) => (
+          application && (application.pinned || runningApps.includes(application.options.applicationId))
+            ? <TaskbarApplication key={application.options.applicationId} application={application} />
+            : null
+        ))}
       </div>
       <div className="taskbar__tray" role="group" aria-label="System tray">
         <DesktopClock />
       </div>
     </footer>
+  )
+}
+
+function TaskbarApplication({ application }: { application: WindowApplication }) {
+  const { options, icon } = application
+  const active = useWindowManager((state) => activeWindow(state.windows)?.applicationId === options.applicationId)
+  const status = useWindowManager((state) => taskbarWindow(state.windows, options.applicationId)?.minimized)
+  const action = active ? 'Minimize' : status === true ? 'Restore' : status === false ? 'Focus' : 'Open'
+
+  return (
+    <button
+      type="button"
+      className="taskbar__button taskbar__app"
+      aria-pressed={active}
+      data-running={status !== undefined}
+      title={`${action} ${options.title}`}
+      onClick={() => windowManager.getState().activateTaskbar(options)}
+    >
+      <img src={icon} alt="" draggable={false} />
+      <span>{options.title}</span>
+    </button>
   )
 }

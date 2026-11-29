@@ -110,6 +110,26 @@ input:focus-visible + .control-tactile {
   box-shadow: inset 0 -1px 0 rgb(224 250 249 / 22%);
 }
 
-.control-frame:disabled {
-  cursor: default;
+.control-frame:enabled:hover {
+  color: #f1faf8;
+  background: linear-gradient(rgb(220 250 251 / 34%), rgb(25 62 70 / 50%));
+}
+
+.control-frame:enabled:active {
+  color: #fff;
+  background: rgb(17 44 51 / 68%);
+  box-shadow: inset 0 1px 4px rgb(6 23 30 / 53%);
+}
+
+.control-frame.window__close:hover {
+  background: linear-gradient(#a3635b, #743832);
+}
+
+.control-frame.window__close:active {
+  background: #652f2b;
+}
+
+.control-frame:focus-visible {
+  outline: 2px solid var(--focus-on-glass);
+  outline-offset: -2px;
 }
