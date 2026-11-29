@@ -1,0 +1,16 @@
+html,
+body,
+#root {
+  block-size: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+.desktop {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  block-size: 100%;
+  padding: var(--space-4);
+  background: #294749 url('../assets/estuary.svg') center / cover no-repeat;
+}

@@ -1,0 +1,110 @@
+.material-glass {
+  --material-tint: var(--glass-tint);
+  --material-opacity: var(--glass-opacity);
+  --material-saturation: var(--glass-saturation);
+  --material-highlight: var(--glass-highlight);
+  --material-reflection: var(--glass-reflection);
+  --material-shadow: var(--glass-outer-shadow);
+
+  border: 1px solid var(--glass-border);
+  background:
+    linear-gradient(164deg, var(--material-highlight), transparent 52%),
+    linear-gradient(to bottom, rgb(221 252 251 / 13%), transparent 36px, rgb(11 28 32 / 34%)),
+    rgb(var(--material-tint) / var(--material-opacity));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--material-saturation));
+  box-shadow: inset 0 1px 0 var(--material-reflection), inset 0 0 0 1px rgb(214 247 245 / 16%),
+    var(--glass-inner-shadow), var(--material-shadow);
+  transition: box-shadow var(--motion-standard) var(--ease-standard);
+}
+
+.material-window[data-appearance='inactive'] {
+  --material-tint: var(--glass-tint-inactive);
+  --material-opacity: var(--glass-opacity-inactive);
+  --material-saturation: var(--glass-saturation-inactive);
+  --material-highlight: var(--glass-highlight-inactive);
+  --material-reflection: var(--glass-reflection-inactive);
+  --material-shadow: var(--glass-outer-shadow-inactive);
+}
+
+.material-menu {
+  --material-opacity: 0.91;
+  border-radius: var(--radius-content);
+}
+
+.material-taskbar {
+  --material-opacity: 0.79;
+  --material-shadow: 0 -4px 14px rgb(9 23 25 / 29%);
+}
+
+.material-content {
+  color: var(--text-content);
+  font-size: var(--text-ui);
+  border: 1px solid var(--content-border);
+  background: linear-gradient(var(--content-top), var(--content-base));
+  box-shadow: var(--content-inner-shadow);
+}
+
+.control-tactile,
+.control-frame {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-block-size: var(--control-height);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-control);
+  color: var(--text-content);
+  background: var(--control-rest);
+  box-shadow: var(--control-raised-shadow);
+  font: inherit;
+  font-size: var(--text-control);
+  line-height: 1.2;
+  cursor: pointer;
+  transition: box-shadow var(--motion-fast) var(--ease-standard);
+}
+
+.control-tactile:hover:not(:disabled) {
+  background: var(--control-hover);
+}
+
+input:checked + .control-tactile {
+  border-color: #567e8a;
+  background: var(--control-selected);
+  box-shadow: var(--control-inset-shadow);
+  font-weight: 600;
+}
+
+.control-tactile:active:not(:disabled) {
+  background: var(--control-pressed);
+  box-shadow: var(--control-inset-shadow);
+}
+
+.control-tactile:focus-visible,
+input:focus-visible + .control-tactile {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.control-tactile:disabled {
+  color: #546468;
+  background: var(--control-disabled);
+  box-shadow: none;
+  cursor: default;
+}
+
+.control-frame {
+  inline-size: var(--frame-control-width);
+  min-block-size: var(--frame-control-height);
+  padding: 0;
+  border-color: rgb(13 31 32 / 65%);
+  border-block-start: 0;
+  border-radius: 0 0 var(--radius-control) var(--radius-control);
+  color: rgb(231 244 246 / 62%);
+  background: linear-gradient(rgb(220 250 251 / 11%), rgb(11 30 33 / 29%));
+  box-shadow: inset 0 -1px 0 rgb(224 250 249 / 22%);
+}
+
+.control-frame:disabled {
+  cursor: default;
+}
