@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <defs>
+    <linearGradient id="bin" x2="1" y2=".34">
+      <stop stop-color="#6a8f95"/>
+      <stop offset=".26" stop-color="#d1e7e2"/>
+      <stop offset=".55" stop-color="#a8c6c4"/>
+      <stop offset="1" stop-color="#54777d"/>
+    </linearGradient>
+    <linearGradient id="rim" x2=".24" y2="1">
+      <stop stop-color="#ecf6e9"/>
+      <stop offset="1" stop-color="#77949a"/>
+    </linearGradient>
+  </defs>
+  <path d="m8 11 5 28c1 3 19 5 23 0l5-28z" fill="url(#bin)" stroke="#38575e"/>
+  <path d="m11 15 4 21m3-20 2 23m10-23-1 23m8-24-3 21" fill="none" stroke="#f0faf1" stroke-opacity=".56"/>
+  <path d="M14 38c4 2 16 3 21 0" fill="none" stroke="#567d83"/>
+  <ellipse cx="24.5" cy="11" rx="17.5" ry="6" fill="url(#rim)" stroke="#38575e"/>
+  <ellipse cx="24.5" cy="10.8" rx="14.3" ry="3.1" fill="#3b676d" stroke="#ecf4e8"/>
+  <path d="M23 22c4-1 7 2 7 5h-2a4 4 0 0 0-5-3l1 2-5-1 2-5zM30 29c-1 4-5 6-8 4l1-2c2 1 4 0 5-2h-2l3-4 3 4zM20 32c-3-2-3-6 0-8l1 2c-2 1-2 3 0 5l1-2 2 5-5 1z" fill="#305e60" stroke="#cadfda" stroke-width=".45" stroke-linejoin="round"/>
+</svg>

@@ -4,17 +4,19 @@ React mounts the desktop through `src/main.tsx`. Vite serves and bundles the Typ
 
 | Area | Responsibility |
 | --- | --- |
-| `src/desktop/` | Full-viewport desktop shell and wallpaper composition |
+| `src/desktop/` | Full-viewport desktop shell, workspace, shortcut grid, taskbar, clock display, and desktop context menu |
 | `src/windows/` | Window frame and title-bar controls. The window manager belongs here when introduced. |
 | `src/applications/material-preview/` | Temporary Phase 1 controls for frame appearance and glass tint |
-| `src/system/` | System services and shared configuration. Currently supplies preview defaults and tint options. |
-| `src/state/` | In-memory Zustand state and preview actions |
+| `src/system/` | System services and configuration for preview defaults, fictional shortcuts, and fixed UTC clock/date formatting |
+| `src/state/` | In-memory Zustand stores for shell selection and application visibility, and for preview appearance and tint |
 | `src/design/` | Shared CSS tokens and reusable materials |
-| `src/assets/` | Local fictional assets, including the estuary wallpaper |
-| `src/utilities/` | Shared utilities such as stable radio option IDs |
+| `src/assets/` | Local fictional assets, including the estuary wallpaper and original shortcut and launcher icons |
+| `src/utilities/` | Shared utilities for stable radio option IDs and viewport-bounded menu placement |
 | `src/types/` | Shared TypeScript domain definitions |
 
-The desktop mounts one preview. The preview updates Zustand state and passes the current settings to the window frame. The frame exposes the selected appearance and tint through data attributes consumed by the material CSS. The store resets on reload. Motion is a declared dependency reserved for future interaction work.
+The shell divides the viewport into a workspace and a 49 px taskbar. The workspace places the shortcuts along the upper-left edge and reserves space for the preview. The shell store begins with the preview closed. Activation opens it, and the pinned taskbar button opens, hides, or restores it. A hidden preview retains its running indicator. The preview store retains appearance and tint while the window is hidden, and the frame exposes those settings to the material CSS through data attributes. Both stores reset on browser reload.
+
+The context menu opens on the empty workspace or with the keyboard when the workspace has focus. It measures its bounds before display, repositions on resize, and dismisses on outside pointer input or Escape. Refresh clears transient shortcut selection while preserving application visibility and preview preferences. The live clock uses a fixed English display format and UTC. Motion is a declared dependency reserved for future interaction work.
 
 ## Planned virtual filesystem
 

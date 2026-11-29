@@ -1,0 +1,122 @@
+.taskbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  padding-inline: var(--space-2);
+  color: var(--text-on-glass);
+  font-size: var(--text-control);
+}
+
+.taskbar__apps {
+  display: flex;
+  flex: 1;
+  min-inline-size: 0;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.taskbar__button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-inline-size: 0;
+  block-size: 35px;
+  padding: 0 var(--space-2);
+  border: 1px solid rgb(10 29 33 / 74%);
+  border-radius: var(--radius-control);
+  background: linear-gradient(rgb(225 251 250 / 17%), rgb(225 251 250 / 6%) 48%, rgb(11 34 39 / 24%) 53%, rgb(11 34 39 / 8%));
+  box-shadow: inset 0 1px rgb(226 249 247 / 25%), 0 1px 2px rgb(11 29 29 / 36%);
+  color: inherit;
+  font: inherit;
+  text-shadow: 0 1px 2px #10282e;
+  cursor: default;
+}
+
+.taskbar__button:enabled:hover {
+  border-color: rgb(198 231 233 / 57%);
+  background: linear-gradient(rgb(220 248 248 / 28%), rgb(136 195 203 / 22%) 49%, rgb(9 37 45 / 22%) 53%, rgb(149 194 195 / 12%));
+}
+
+.taskbar__button[aria-pressed='true'],
+.taskbar__button:enabled:active {
+  border-color: rgb(161 207 212 / 51%);
+  background: linear-gradient(rgb(10 36 44 / 57%), rgb(130 172 178 / 16%));
+  box-shadow: inset 0 1px 5px rgb(8 29 35 / 59%);
+}
+
+.taskbar__launcher {
+  flex: none;
+  inline-size: 42px;
+  padding: 0;
+}
+
+.taskbar__launcher img {
+  inline-size: 27px;
+  block-size: 27px;
+}
+
+.taskbar__launcher:disabled img {
+  opacity: .57;
+}
+
+.taskbar__app img {
+  flex: none;
+  inline-size: 24px;
+  block-size: 24px;
+}
+
+.taskbar__app span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.taskbar__app[data-running='true']::after {
+  position: absolute;
+  inset: auto 6px 2px;
+  block-size: 2px;
+  border-radius: 1px;
+  background: #8caeae;
+  box-shadow: 0 1px rgb(7 28 32 / 79%);
+  content: '';
+}
+
+.taskbar__app[aria-pressed='true']::after {
+  background: #d4eeea;
+}
+
+.taskbar__tray {
+  display: grid;
+  align-self: stretch;
+  place-items: center;
+  min-inline-size: 87px;
+  padding: 0 var(--space-2);
+  border-inline-start: 1px solid rgb(11 29 36 / 49%);
+  box-shadow: inset 1px 0 rgb(213 238 234 / 15%);
+}
+
+.taskbar__clock {
+  display: grid;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  text-shadow: 0 1px 2px #0a242a;
+  white-space: nowrap;
+}
+
+.taskbar__zone {
+  color: #c4d8d7;
+  font-size: .625rem;
+}
+
+@media (max-width: 335px) {
+  .taskbar__app span {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    clip-path: inset(50%);
+  }
+}

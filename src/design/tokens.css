@@ -9,6 +9,7 @@
   --text-content: #203238;
   --text-on-glass: #f1f8f7;
   --focus-ring: #215e83;
+  --focus-on-glass: #e0f9f4;
 
   --space-1: 4px;
   --space-2: 8px;
@@ -22,25 +23,32 @@
   --control-height: 29px;
   --frame-control-height: 23px;
   --frame-control-width: 29px;
+  --taskbar-height: 49px;
+  --desktop-shortcut-width: 82px;
+  --desktop-icon-size: 46px;
   --motion-fast: 110ms;
   --motion-standard: 180ms;
   --ease-standard: cubic-bezier(0.2, 0.65, 0.3, 1);
 
-  --glass-blur: 14px;
-  --glass-saturation: 1.3;
-  --glass-opacity: 0.72;
-  --glass-opacity-inactive: 0.83;
-  --glass-saturation-inactive: 0.72;
-  --glass-tint: 41 72 83;
-  --glass-tint-inactive: 52 62 65;
-  --glass-highlight: rgb(230 255 251 / 31%);
-  --glass-highlight-inactive: rgb(233 244 246 / 16%);
-  --glass-border: rgb(10 24 28 / 88%);
-  --glass-reflection: rgb(226 249 250 / 63%);
-  --glass-reflection-inactive: rgb(220 232 233 / 34%);
-  --glass-inner-shadow: inset 0 -2px 4px rgb(9 24 23 / 43%);
-  --glass-outer-shadow: 0 23px 60px rgb(9 23 25 / 52%), 0 4px 12px rgb(8 17 17 / 40%);
-  --glass-outer-shadow-inactive: 0 13px 34px rgb(9 23 25 / 39%), 0 3px 8px rgb(8 17 17 / 31%);
+  --glass-blur: 12px;
+  --glass-saturation: 1.42;
+  --glass-opacity: .54;
+  --glass-opacity-inactive: .62;
+  --glass-saturation-inactive: .83;
+  --glass-tint: 22 53 65;
+  --glass-tint-inactive: 40 53 57;
+  --glass-highlight: rgb(226 254 249 / 19%);
+  --glass-highlight-inactive: rgb(233 244 246 / 9%);
+  --glass-border: rgb(13 34 40 / 75%);
+  --glass-reflection: rgb(226 249 250 / 62%);
+  --glass-reflection-inactive: rgb(220 232 233 / 35%);
+  --glass-inner-shadow: inset 0 -2px 4px rgb(9 24 23 / 25%);
+  --glass-outer-shadow: 0 18px 42px rgb(9 23 25 / 33%), 0 3px 10px rgb(8 17 17 / 34%);
+  --glass-outer-shadow-inactive: 0 11px 30px rgb(9 23 25 / 25%), 0 2px 7px rgb(8 17 17 / 26%);
+  --glass-menu-tint: 23 43 49;
+  --glass-menu-opacity: .87;
+  --glass-taskbar-tint: 20 44 53;
+  --glass-taskbar-opacity: .66;
 
   --content-top: #f0f5f4;
   --content-base: #e5eded;
@@ -67,13 +75,13 @@
 }
 
 [data-tint='pine'] {
-  --glass-tint: 36 76 60;
+  --glass-tint: 28 67 51;
   --glass-tint-inactive: 53 68 61;
   --swatch-color: 66 113 89;
 }
 
 [data-tint='amber'] {
-  --glass-tint: 103 72 45;
+  --glass-tint: 89 61 37;
   --glass-tint-inactive: 73 65 56;
   --swatch-color: 155 111 65;
 }
