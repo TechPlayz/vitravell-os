@@ -18,7 +18,7 @@ The shell divides the viewport into a workspace and a 49 px taskbar. The workspa
 
 ## Window management
 
-The application registry defines display names, descriptions, icons, categories, availability, default and minimum window sizes, launch behavior, desktop shortcuts, and pinning. Start, search, desktop shortcuts, and the taskbar use the same records. Available apps supply a frame adapter and may supply a static thumbnail. The manager consumes launch specifications without depending on the registry. Material Preview remains the only implemented application and opens as a single instance.
+The application registry defines display names, descriptions, icons, categories, availability, default and minimum window sizes, launch behavior, desktop shortcuts, and pinning. Start, search, desktop shortcuts, and the taskbar use the same records. Available apps supply a frame adapter and may supply a static thumbnail. The manager consumes launch specifications without depending on the registry. Material Preview, Notepad, Calculator, Terminal, and About are single-instance applications. Start's Help entry opens About Vitravell.
 
 The Zustand manager keeps an ordered window list. Each record has an ID, application ID, title, normal bounds, minimum size, display mode, and minimized state. Stack order comes from the list and the last non-minimized window is active. Current bounds come from the normal bounds or the active snap mode and the measured workspace. A smaller workspace temporarily caps size and position. Side snapping uses exactly half of the workspace and may take precedence over a preferred minimum size on narrow viewports.
 
@@ -28,9 +28,15 @@ Window frames keep their DOM order during focus changes, with CSS controlling st
 
 The overlay coordinator owns one active surface. Start, the desktop context menu, the three tray flyouts, and taskbar previews share top-level placement and dismissal. A departing surface becomes inert during its short fade. Modal lock and restart surfaces make the workspace and taskbar inert and contain keyboard focus. The Start menu records recent launches within the current virtual session. Refresh only clears shortcut selection.
 
-Appearance preferences store tint, transparency, and optional animation in browser-local storage. Virtual Restart clears the windows, Show Desktop snapshot, shortcut selection, recent launches, and notifications, then posts a fresh desktop-ready notice. It keeps the appearance preferences and uses no reload or host operation. Lock is a presentation-only overlay with a project-defined Guest profile.
+Appearance preferences store tint, transparency, and optional animation in browser-local storage. Confirmed Virtual Restart clears the windows, Show Desktop snapshot, shortcut selection, recent launches, notifications, and active or departing overlays. It cancels pending overlay work and returns focus to Start. Appearance preferences, saved drafts, and the measured workspace survive. Lock is a presentation-only overlay with a project-defined Guest profile.
 
 The calendar uses UTC date arithmetic and the same fixed English display format as the clock. Notification timestamps use the same timestamp source. Notifications remain session-local.
+
+## Native applications
+
+- Notepad maintains a bounded, window-local edit history and plain-text search. It offers one explicitly saved browser-local draft. The window manager's close guard handles unsaved changes from both window chrome and taskbar previews. Confirmed virtual restart already provides a shared data-loss confirmation.
+- Calculator uses an explicit arithmetic reducer and focused keyboard input. Terminal dispatches a fixed command list, keeps command history in memory, and uses the registry and UTC clock for project information. About uses static project metadata.
+- App components remain mounted during minimize and Show Desktop. Closing Calculator or Terminal ends their in-memory state. Notepad reloads its saved draft when reopened.
 
 ## Planned virtual filesystem
 

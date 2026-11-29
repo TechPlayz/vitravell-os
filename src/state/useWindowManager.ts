@@ -21,7 +21,8 @@ interface WindowManagerState {
   restoreAndFocus: (id: string) => void
   minimize: (id: string) => void
   toggleMaximize: (id: string) => void
-  close: (id: string) => void
+  close: (id: string, discardConfirmed?: boolean) => boolean
+  guardClose: (id: string, guard: () => boolean) => () => void
   toggleShowDesktop: () => void
   resetSession: () => void
   beginInteraction: (id: string) => boolean
@@ -52,6 +53,7 @@ function raise(windows: ManagedWindow[], window: ManagedWindow) {
 
 export function createWindowManager() {
   let nextId = 0
+  const closeGuards = new Map<string, () => boolean>()
   return createStore<WindowManagerState>()((set, get) => ({
     workspace: { width: 0, height: 0 },
     windows: [],
@@ -125,14 +127,30 @@ export function createWindowManager() {
       interaction: state.interaction?.windowId === id ? null : state.interaction,
     })),
 
-    close: (id) => set((state) => {
-      const snapshot = state.showDesktopIds?.filter((windowId) => windowId !== id)
-      return {
-        windows: state.windows.filter((window) => window.id !== id),
-        interaction: state.interaction?.windowId === id ? null : state.interaction,
-        showDesktopIds: snapshot?.length ? snapshot : null,
+    close: (id, discardConfirmed = false) => {
+      if (!get().windows.some((window) => window.id === id)) return false
+      if (!discardConfirmed && closeGuards.get(id)?.() === false) {
+        get().restoreAndFocus(id)
+        return false
       }
-    }),
+      closeGuards.delete(id)
+      set((state) => {
+        const snapshot = state.showDesktopIds?.filter((windowId) => windowId !== id)
+        return {
+          windows: state.windows.filter((window) => window.id !== id),
+          interaction: state.interaction?.windowId === id ? null : state.interaction,
+          showDesktopIds: snapshot?.length ? snapshot : null,
+        }
+      })
+      return true
+    },
+
+    guardClose: (id, guard) => {
+      closeGuards.set(id, guard)
+      return () => {
+        if (closeGuards.get(id) === guard) closeGuards.delete(id)
+      }
+    },
 
     toggleShowDesktop: () => set((state) => {
       if (state.showDesktopIds) {
@@ -151,7 +169,10 @@ export function createWindowManager() {
       }
     }),
 
-    resetSession: () => set({ windows: [], interaction: null, showDesktopIds: null }),
+    resetSession: () => {
+      closeGuards.clear()
+      set({ windows: [], interaction: null, showDesktopIds: null })
+    },
 
     beginInteraction: (id) => {
       const { windows, interaction } = get()

@@ -4,6 +4,12 @@ import { getApplication } from '../applications/applicationRegistry'
 import { activeWindow, useWindowManager, windowManager } from '../state/useWindowManager'
 import { snapBounds } from './windowGeometry'
 
+export function focusManagedFrame(frame: HTMLElement | null | undefined) {
+  if (!frame || frame.contains(document.activeElement)) return
+  const target = frame.querySelector<HTMLElement>('[data-window-autofocus]') ?? frame
+  target.focus({ preventScroll: true })
+}
+
 export function WindowLayer({ workspaceRef }: { workspaceRef: RefObject<HTMLDivElement | null> }) {
   const layer = useRef<HTMLDivElement>(null)
   const previousActive = useRef<string | undefined>(undefined)
@@ -26,7 +32,7 @@ export function WindowLayer({ workspaceRef }: { workspaceRef: RefObject<HTMLDivE
   useLayoutEffect(() => {
     if (activeId) {
       const activeFrame = layer.current?.querySelector<HTMLElement>(`[data-window-id="${activeId}"]`)
-      if (activeFrame && !activeFrame.contains(document.activeElement)) activeFrame.focus({ preventScroll: true })
+      focusManagedFrame(activeFrame)
     } else if (previousActive.current && (
       document.activeElement === document.body || layer.current?.contains(document.activeElement)
     )) {

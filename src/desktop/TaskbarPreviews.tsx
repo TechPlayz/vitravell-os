@@ -6,7 +6,7 @@ import { useWindowManager, windowManager } from '../state/useWindowManager'
 export function TaskbarPreviews({ applicationId, onFocus, onEmpty }: {
   applicationId: string
   onFocus: (windowId: string) => void
-  onEmpty: () => void
+  onEmpty: (restoreFocus: boolean) => void
 }) {
   const windows = useWindowManager(useShallow((state) => state.windows.filter((window) => window.applicationId === applicationId)))
   const app = getApplication(applicationId)
@@ -21,8 +21,8 @@ export function TaskbarPreviews({ applicationId, onFocus, onEmpty }: {
             <img src={app.icon} alt="" />
             <span>{window.title}</span>
             <button type="button" className="overlay-tool" aria-label={`Close ${window.title}`} onClick={() => {
-              windowManager.getState().close(window.id)
-              if (windows.length === 1) onEmpty()
+              const closed = windowManager.getState().close(window.id)
+              if (!closed || windows.length === 1) onEmpty(closed)
             }}><X size={13} aria-hidden="true" /></button>
           </div>
           <button type="button" className="window-preview__body" aria-label={`Focus ${window.title}`}

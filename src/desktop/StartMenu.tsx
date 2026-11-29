@@ -11,7 +11,7 @@ const destinations = [
   { applicationId: 'documents', Icon: FolderOpen },
   { label: 'Pictures', Icon: Image },
   { label: 'Settings', Icon: Settings },
-  { label: 'Help', Icon: HelpCircle },
+  { applicationId: 'about', label: 'Help', Icon: HelpCircle },
 ]
 
 export function nextStartIndex(index: number, count: number, direction: -1 | 1) {
@@ -107,10 +107,10 @@ export function StartMenu({ onLaunch, onSession }: {
           </div>
           {destinations.map(({ applicationId, label, Icon }) => {
             const app = applicationId ? getApplication(applicationId) : undefined
-            const name = app?.name ?? label
+            const name = label ?? app?.name
             if (!name) return null
             return (
-              <button type="button" key={name} disabled={!app?.available} title={app?.available ? name : `${name} (unavailable)`}
+              <button type="button" key={name} disabled={!app?.available} title={app?.available ? app.name : `${name} (unavailable)`}
                 onClick={app?.available ? () => onLaunch(app.id) : undefined}>
                 <Icon size={15} aria-hidden="true" />
                 <span>{name}</span>

@@ -9,6 +9,10 @@
 - Do not request elevated privileges or unrestricted filesystem access. If an operation requires access beyond these boundaries, stop and request explicit approval before proceeding. Never silently bypass a restriction.
 - Ordinary project development operations such as running Node.js, installing declared dependencies, and executing project builds are permitted for project work. Never use these operations to discover unrelated host information. Keep project outputs and npm cache files inside the repository.
 - Do not implement telemetry, analytics, fingerprinting, or background data collection. Never request browser permissions for location, camera, microphone, clipboard, or filesystem access.
+- Never integrate directly with the host filesystem or shell, enumerate host devices, or perform device profiling. Never read or write the host clipboard programmatically. Native editing initiated by the user is allowed.
+- Virtual applications may execute only project-defined behavior. Never evaluate user input as JavaScript, HTML, shell commands, or executable expressions. Render supplied text as text.
+- Bundle runtime assets locally. Never introduce external runtime connections, remote fonts, CDN assets, or external embeds. Keep production content security policy separate from development HMR.
+- Do not place personal information in source, fixtures, logs, generated assets, or diagnostics. Access only explicit Vitravell storage keys and never clear unrelated browser storage.
 - Never adapt the interface automatically to the host theme, username, locale, or appearance. Apply the explicit project theme.
 - All displayed users, folders, documents, applications, wallpapers, settings, and other system data must be fictional, created for Vitravell, or explicitly provided by the developer. Future filesystem features must operate in a sandboxed browser virtual filesystem with browser-controlled storage.
 

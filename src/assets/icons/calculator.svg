@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <defs>
+    <linearGradient id="case" x2=".7" y2="1"><stop stop-color="#c2d0ce"/><stop offset=".51" stop-color="#78949b"/><stop offset="1" stop-color="#385860"/></linearGradient>
+    <linearGradient id="key" x2=".2" y2="1"><stop stop-color="#eef7ec"/><stop offset="1" stop-color="#9bb6b5"/></linearGradient>
+  </defs>
+  <path d="M13 4h24l4 4v32l-4 5H12l-4-4V9z" fill="#334e58" stroke="#29414b"/>
+  <path d="M10 4h25l4 4v31l-4 4H10l-4-4V8z" fill="url(#case)" stroke="#2d5058"/>
+  <path d="M10 5h24l4 3M7 10v26" fill="none" stroke="#e2ede6"/>
+  <rect x="10" y="9" width="25" height="10" rx="1" fill="#c4d8bd" stroke="#3a5b59"/>
+  <path d="M30 11h3l-2 6m-9-6h4v6h-4z" fill="none" stroke="#446d5a"/>
+  <path d="M10 23h6v4h-6zm9 0h6v4h-6zm9 0h6v4h-6zM10 30h6v4h-6zm9 0h6v4h-6zM10 37h6v3h-6zm9 0h6v3h-6z" fill="url(#key)" stroke="#456972" stroke-width=".6"/>
+  <rect x="28" y="30" width="6" height="10" fill="#d6bb8c" stroke="#65563c" stroke-width=".6"/>
+</svg>

@@ -17,7 +17,7 @@ export function RestartConfirmation({ onCancel, onRestart }: { onCancel: () => v
     <>
       <header className="flyout-heading"><h2>Restart Vitravell?</h2></header>
       <div className="flyout-content material-content">
-        <p>Open windows will close. Saved appearance preferences will be kept.</p>
+        <p>Open windows will close and unsaved changes will be discarded. Saved preferences and drafts will be kept.</p>
         <div className="flyout-actions">
           <button type="button" className="control-tactile" data-overlay-focus="" onClick={onCancel}>Cancel</button>
           <button type="button" className="control-tactile" onClick={onRestart}>Restart</button>

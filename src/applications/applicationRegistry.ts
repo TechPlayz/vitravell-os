@@ -3,11 +3,20 @@ import computer from '../assets/icons/computer.svg'
 import documents from '../assets/icons/documents.svg'
 import materialPreview from '../assets/icons/material-preview.svg'
 import recycleBin from '../assets/icons/recycle-bin.svg'
+import notepad from '../assets/icons/notepad.svg'
+import calculator from '../assets/icons/calculator.svg'
+import terminal from '../assets/icons/terminal.svg'
+import about from '../assets/icons/about.svg'
 import { useDesktopShell } from '../state/useDesktopShell'
 import { windowManager } from '../state/useWindowManager'
 import type { Size, WindowLaunchOptions } from '../types/window'
 import type { ManagedFrameProps } from '../windows/WindowFrame'
 import { MaterialPreviewThumbnail, MaterialPreviewWindow } from './material-preview/MaterialPreview'
+import { NotepadWindow } from './notepad/Notepad'
+import { CalculatorWindow } from './calculator/Calculator'
+import { TerminalWindow } from './terminal/Terminal'
+import { AboutWindow } from './about/About'
+import './native-apps.css'
 
 interface ApplicationEntry {
   id: string
@@ -39,6 +48,26 @@ export const applications: readonly Application[] = [
     size: { width: 512, height: 256 }, minimumSize: { width: 280, height: 208 },
     singleInstance: true, desktop: true, taskbarPin: true, startPin: true,
     Frame: MaterialPreviewWindow, Preview: MaterialPreviewThumbnail,
+  },
+  {
+    id: 'notepad', name: 'Notepad', description: 'Edit plain text and save a browser-local draft',
+    icon: notepad, category: 'Accessories', available: true, singleInstance: true,
+    size: { width: 570, height: 405 }, minimumSize: { width: 300, height: 250 }, Frame: NotepadWindow,
+  },
+  {
+    id: 'calculator', name: 'Calculator', description: 'Calculate with basic arithmetic',
+    icon: calculator, category: 'Accessories', available: true, singleInstance: true,
+    size: { width: 268, height: 365 }, minimumSize: { width: 224, height: 330 }, Frame: CalculatorWindow,
+  },
+  {
+    id: 'terminal', name: 'Vitravell Terminal', description: 'Run built-in virtual commands',
+    icon: terminal, category: 'Utilities', available: true, singleInstance: true,
+    size: { width: 540, height: 365 }, minimumSize: { width: 300, height: 200 }, Frame: TerminalWindow,
+  },
+  {
+    id: 'about', name: 'About Vitravell', description: 'Project version, virtual session, and privacy information',
+    icon: about, category: 'System', available: true, singleInstance: true,
+    size: { width: 370, height: 258 }, minimumSize: { width: 270, height: 225 }, Frame: AboutWindow,
   },
 ]
 

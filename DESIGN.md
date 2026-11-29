@@ -23,6 +23,8 @@ Gradients must describe material, reflected light, illumination, or depth. Keep 
 
 Anchor Start to the launcher and keep its two columns compact. Use a light application list and glass profile column. Keep tray controls rectangular, align flyouts to their taskbar anchors, and limit each surface to one backdrop filter. Thumbnail artwork should represent the app without mounting a second copy.
 
+Use shared window chrome for native applications. Notepad uses traditional menus and a plain paper-like editor. Calculator pairs a recessed numerical display with tactile keys. Terminal uses a dark slate content surface and a restrained monospace stack. About uses a compact information layout and local branding.
+
 ## Prohibited patterns
 
 - Generic AI-generated SaaS styling, generic shadcn-style interfaces, dashboard cards, and landing-page sections.

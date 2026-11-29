@@ -57,6 +57,21 @@ export function useDesktopOverlays() {
     setActive(overlay)
   }, [])
 
+  function resetSession() {
+    const anchor = current.current?.anchor
+    window.clearTimeout(hoverTimer.current)
+    window.clearTimeout(exitTimer.current)
+    if (focusFrame.current !== null) window.cancelAnimationFrame(focusFrame.current)
+    current.current = null
+    surface.current = null
+    setActive(null)
+    setDeparting(null)
+    focusFrame.current = window.requestAnimationFrame(() => {
+      focusFrame.current = null
+      if (anchor?.isConnected) anchor.focus({ preventScroll: true })
+    })
+  }
+
   function toggle(kind: PrimaryFlyout, anchor: HTMLElement) {
     if (current.current?.kind === kind) dismiss(true)
     else open({ kind, anchor })
@@ -121,7 +136,7 @@ export function useDesktopOverlays() {
     if (focusFrame.current !== null) window.cancelAnimationFrame(focusFrame.current)
   }, [])
 
-  return { active, departing, surface, open, toggle, dismiss, showModal, showPreview, keepPreview, leavePreview }
+  return { active, departing, surface, open, toggle, dismiss, resetSession, showModal, showPreview, keepPreview, leavePreview }
 }
 
 export type DesktopOverlays = ReturnType<typeof useDesktopOverlays>

@@ -26,7 +26,9 @@ const { restartVirtualSession } = await load('system/virtualSession.ts')
 test('the registry supplies all shortcuts and search excludes unavailable apps from launch', () => {
   assert.equal(new Set(applications.map(({ id }) => id)).size, applications.length)
   assert.deepEqual(applications.filter((app) => app.desktop).map(({ id }) => id), ['computer', 'documents', 'recycle-bin', 'material-preview'])
-  assert.deepEqual(findApplications('').map(({ name }) => name), ['Computer', 'Documents', 'Material Preview', 'Recycle Bin'])
+  assert.deepEqual(findApplications('').map(({ name }) => name), [
+    'About Vitravell', 'Calculator', 'Computer', 'Documents', 'Material Preview', 'Notepad', 'Recycle Bin', 'Vitravell Terminal',
+  ])
   assert.equal(findApplications('GLASS utilities')[0].id, 'material-preview')
   assert.deepEqual(findApplications('external search'), [])
   restartVirtualSession()
@@ -75,6 +77,30 @@ test('Show Desktop restores just its snapshot and discards closed windows', () =
   assert.equal(state().showDesktopIds, null)
 })
 
+test('virtual restart closes overlapping, maximized and minimized windows and can launch again', () => {
+  const manager = windowManager.getState
+  restartVirtualSession()
+  manager().setWorkspace({ width: 900, height: 600 })
+  const spec = { applicationId: 'restart-test', title: 'Restart test', size: { width: 300, height: 230 }, minimumSize: { width: 200, height: 150 } }
+  const a = manager().launch(spec)
+  const b = manager().launch(spec)
+  const c = manager().launch(spec)
+  assert(manager().windows[1].normalBounds.x < manager().windows[0].normalBounds.x + 300)
+  manager().toggleMaximize(b)
+  manager().minimize(c)
+  assert.equal(manager().windows.find(({ id }) => id === b).mode, 'maximized')
+  assert.equal(manager().windows.find(({ id }) => id === c).minimized, true)
+  restartVirtualSession()
+  assert.deepEqual(manager().windows, [])
+  assert.equal(manager().interaction, null)
+  assert.equal(manager().showDesktopIds, null)
+  assert.deepEqual(manager().workspace, { width: 900, height: 600 })
+  const reopened = manager().launch(spec)
+  assert.notEqual(reopened, a)
+  assert.equal(manager().windows[0].minimized, false)
+  restartVirtualSession()
+})
+
 test('notification rules support unread, read, dismiss, and clear', () => {
   const state = useNotifications.getState
   state().reset()
@@ -109,14 +135,14 @@ test('appearance preferences persist independently of preview mode and virtual r
     useDesktopShell.getState().selectShortcut('material-preview')
     launchApplication('material-preview')
     windowManager.getState().toggleShowDesktop()
-    const originalNoticeId = useNotifications.getState().notices[0]?.id
+    useNotifications.getState().publish({ title: 'Transient notice', message: 'Test reset', source: 'Vitravell OS' })
     restartVirtualSession()
     assert.deepEqual(windowManager.getState().windows, [])
     assert.equal(windowManager.getState().showDesktopIds, null)
     assert.deepEqual(useDesktopShell.getState().recentApps, [])
     assert.equal(useDesktopShell.getState().selectedShortcut, null)
     assert.equal(useMaterialPreview.getState().appearance, 'active')
-    assert.notEqual(useNotifications.getState().notices[0].id, originalNoticeId)
+    assert.deepEqual(useNotifications.getState().notices, [])
     assert.equal(appearance().tint, 'pine')
     assert.equal(appearance().transparency, 81)
     assert.equal(appearance().animations, false)

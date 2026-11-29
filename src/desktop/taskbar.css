@@ -14,7 +14,13 @@
   min-inline-size: 0;
   align-items: center;
   gap: var(--space-1);
+  padding-block: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
+
+.taskbar__app { flex: none; max-inline-size: 145px; }
+.taskbar__app:focus-visible { outline-offset: -2px; }
 
 .taskbar__button {
   position: relative;
@@ -155,7 +161,7 @@
   font-size: .625rem;
 }
 
-@media (max-width: 380px) {
+@media (max-width: 640px) {
   .taskbar__app span {
     position: absolute;
     inline-size: 1px;

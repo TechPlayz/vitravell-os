@@ -5,7 +5,7 @@ import { useAppearance } from '../state/useAppearance'
 import { useDesktopShell } from '../state/useDesktopShell'
 import { windowManager } from '../state/useWindowManager'
 import { restartVirtualSession } from '../system/virtualSession'
-import { WindowLayer } from '../windows/WindowLayer'
+import { focusManagedFrame, WindowLayer } from '../windows/WindowLayer'
 import { DesktopContextMenu } from './DesktopContextMenu'
 import { DesktopOverlaySurface } from './DesktopOverlaySurface'
 import { DesktopShortcuts } from './DesktopShortcuts'
@@ -32,7 +32,7 @@ export function Desktop() {
   function focusWindow(id: string) {
     dismiss()
     windowManager.getState().restoreAndFocus(id)
-    workspace.current?.querySelector<HTMLElement>(`[data-window-id="${id}"]`)?.focus({ preventScroll: true })
+    focusManagedFrame(workspace.current?.querySelector<HTMLElement>(`[data-window-id="${id}"]`))
   }
 
   function overlayContents(overlay: DesktopOverlay) {
@@ -54,13 +54,13 @@ export function Desktop() {
       case 'notifications':
         return <NotificationFlyout />
       case 'preview':
-        return <TaskbarPreviews applicationId={overlay.applicationId} onFocus={focusWindow} onEmpty={() => dismiss(true)} />
+        return <TaskbarPreviews applicationId={overlay.applicationId} onFocus={focusWindow} onEmpty={dismiss} />
       case 'lock':
         return <LockScreen onUnlock={() => dismiss(true)} />
       case 'restart':
         return <RestartConfirmation onCancel={() => dismiss(true)} onRestart={() => {
           restartVirtualSession()
-          dismiss(true)
+          overlays.resetSession()
         }} />
     }
   }

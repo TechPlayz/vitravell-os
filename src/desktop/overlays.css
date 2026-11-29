@@ -203,6 +203,9 @@
 .start-menu__places { overflow: auto; scrollbar-width: thin; }
 .start-menu__places button { color: #c6d6d5; min-block-size: 29px; }
 .start-menu__places button svg { flex: none; opacity: .72; }
+.start-menu__places button:enabled { color: var(--text-on-glass); }
+.start-menu__places button:enabled:hover { border-color: rgb(204 238 235 / 45%); background: rgb(185 222 224 / 18%); }
+.start-menu__places button:focus-visible { outline: 2px solid var(--focus-on-glass); outline-offset: -2px; }
 
 .guest-profile {
   display: grid;

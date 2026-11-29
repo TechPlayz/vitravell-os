@@ -1,6 +1,6 @@
 import { Copy, Layers2, Minus, Square, X } from 'lucide-react'
 import { useId } from 'react'
-import type { ReactNode } from 'react'
+import type { KeyboardEventHandler, ReactNode } from 'react'
 import { useWindowManager, windowManager } from '../state/useWindowManager'
 import type { FrameAppearance, GlassTint } from '../types/material'
 import type { ManagedWindow, ResizeEdge } from '../types/window'
@@ -17,12 +17,13 @@ export interface ManagedFrameProps {
 interface WindowFrameProps extends ManagedFrameProps {
   appearance?: FrameAppearance
   tint?: GlassTint
+  onKeyDown?: KeyboardEventHandler<HTMLElement>
   children: ReactNode
 }
 
 const resizeEdges: ResizeEdge[] = ['n', 'ne', 'e', 'se', 's', 'sw', 'w', 'nw']
 
-export function WindowFrame({ window, active, stack, appearance, tint, children }: WindowFrameProps) {
+export function WindowFrame({ window, active, stack, appearance, tint, children, onKeyDown }: WindowFrameProps) {
   const titleId = useId()
   const workspace = useWindowManager((state) => state.workspace)
   const interacting = useWindowManager((state) => state.interaction?.windowId === window.id)
@@ -48,6 +49,7 @@ export function WindowFrame({ window, active, stack, appearance, tint, children 
       tabIndex={-1}
       onPointerDownCapture={() => manager.focus(id)}
       onFocus={() => manager.focus(id)}
+      onKeyDown={onKeyDown}
       onPointerMove={pointer.move}
       onPointerUp={pointer.release}
       onPointerCancel={pointer.cancel}

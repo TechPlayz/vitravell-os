@@ -7,5 +7,5 @@ export function restartVirtualSession() {
   windowManager.getState().resetSession()
   useDesktopShell.getState().resetSession()
   useMaterialPreview.getState().reset()
-  useNotifications.getState().reset()
+  useNotifications.getState().clear()
 }
