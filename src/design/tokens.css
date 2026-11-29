@@ -77,12 +77,28 @@
 [data-tint='pine'] {
   --glass-tint: 28 67 51;
   --glass-tint-inactive: 53 68 61;
+  --glass-menu-tint: 24 52 41;
+  --glass-taskbar-tint: 21 50 39;
   --swatch-color: 66 113 89;
 }
 
 [data-tint='amber'] {
   --glass-tint: 89 61 37;
   --glass-tint-inactive: 73 65 56;
+  --glass-menu-tint: 58 41 30;
+  --glass-taskbar-tint: 56 40 28;
   --swatch-color: 155 111 65;
+}
+
+[data-animations='false'] {
+  --motion-fast: 0ms;
+  --motion-standard: 0ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+    --motion-standard: 0ms;
+  }
 }
 

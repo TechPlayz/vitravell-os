@@ -1,6 +1,8 @@
 import { memo, useId } from 'react'
+import { GlassTintOptions } from '../../design/GlassTintOptions'
+import { appearanceDefaults, useAppearance } from '../../state/useAppearance'
 import { useMaterialPreview } from '../../state/useMaterialPreview'
-import { glassTints, previewDefaults } from '../../system/materialPreview'
+import { previewDefaults } from '../../system/materialPreview'
 import type { FrameAppearance } from '../../types/material'
 import { optionId } from '../../utilities/id'
 import { WindowFrame } from '../../windows/WindowFrame'
@@ -14,30 +16,43 @@ const appearances: ReadonlyArray<{ value: FrameAppearance; label: string }> = [
 
 export const MaterialPreviewWindow = memo(function MaterialPreviewWindow(props: ManagedFrameProps) {
   const appearance = useMaterialPreview((state) => state.appearance)
-  const tint = useMaterialPreview((state) => state.tint)
   return (
-    <WindowFrame {...props} appearance={appearance} tint={tint}>
+    <WindowFrame {...props} appearance={appearance}>
       <MaterialPreview />
     </WindowFrame>
   )
 })
 
+export function MaterialPreviewThumbnail() {
+  return (
+    <div className="preview-thumbnail__window" aria-hidden="true">
+      <div className="preview-thumbnail__title" />
+      <div className="preview-thumbnail__surface">
+        <span>Window frame</span>
+        <span className="preview-thumbnail__samples"><i /><i /></span>
+        <span>Glass tint</span>
+        <span className="preview-thumbnail__samples"><i /><i /><i /></span>
+      </div>
+    </div>
+  )
+}
+
 const MaterialPreview = memo(function MaterialPreview() {
-  const { appearance, tint, setAppearance, setTint, reset } = useMaterialPreview()
+  const { appearance, setAppearance, reset } = useMaterialPreview()
+  const tint = useAppearance((state) => state.tint)
   const appearanceGroup = useId()
-  const tintGroup = useId()
-  const atDefaults = appearance === previewDefaults.appearance && tint === previewDefaults.tint
+  const atDefaults = appearance === previewDefaults.appearance && tint === appearanceDefaults.tint
 
   return (
     <>
       <div className="material-preview">
         <fieldset className="material-preview__row">
           <legend>Window frame</legend>
-          <div className="material-preview__options">
+          <div className="material-options">
             {appearances.map(({ value, label }) => {
               const id = optionId(appearanceGroup, value)
               return (
-                <div className="material-preview__option" key={value}>
+                <div className="material-option" key={value}>
                   <input id={id} name={appearanceGroup} type="radio" checked={appearance === value} onChange={() => setAppearance(value)} />
                   <label className="control-tactile" htmlFor={id}>{label}</label>
                 </div>
@@ -47,24 +62,14 @@ const MaterialPreview = memo(function MaterialPreview() {
         </fieldset>
         <fieldset className="material-preview__row">
           <legend>Glass tint</legend>
-          <div className="material-preview__options">
-            {glassTints.map(({ value, label }) => {
-              const id = optionId(tintGroup, value)
-              return (
-                <div className="material-preview__option" key={value}>
-                  <input id={id} name={tintGroup} type="radio" checked={tint === value} onChange={() => setTint(value)} />
-                  <label className="control-tactile" htmlFor={id}>
-                    <span className="material-preview__swatch" data-tint={value} aria-hidden="true" />
-                    {label}
-                  </label>
-                </div>
-              )
-            })}
-          </div>
+          <GlassTintOptions />
         </fieldset>
       </div>
       <footer className="material-preview__footer">
-        <button className="control-tactile" type="button" disabled={atDefaults} onClick={reset}>Reset</button>
+        <button className="control-tactile" type="button" disabled={atDefaults} onClick={() => {
+          reset()
+          useAppearance.getState().setTint(appearanceDefaults.tint)
+        }}>Reset</button>
       </footer>
     </>
   )

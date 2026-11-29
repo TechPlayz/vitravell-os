@@ -13,13 +13,17 @@ interface WindowManagerState {
   workspace: Size
   windows: ManagedWindow[]
   interaction: PointerInteraction | null
+  showDesktopIds: string[] | null
   setWorkspace: (workspace: Size) => void
   launch: (options: WindowLaunchOptions) => string
   activateTaskbar: (options: WindowLaunchOptions) => void
   focus: (id: string) => void
+  restoreAndFocus: (id: string) => void
   minimize: (id: string) => void
   toggleMaximize: (id: string) => void
   close: (id: string) => void
+  toggleShowDesktop: () => void
+  resetSession: () => void
   beginInteraction: (id: string) => boolean
   updateInteraction: (id: string, bounds: WindowBounds, snap: SnapMode | null) => void
   endInteraction: (id: string, applySnap: boolean) => void
@@ -52,6 +56,7 @@ export function createWindowManager() {
     workspace: { width: 0, height: 0 },
     windows: [],
     interaction: null,
+    showDesktopIds: null,
 
     setWorkspace: (workspace) => set((state) => (
       state.workspace.width === workspace.width && state.workspace.height === workspace.height
@@ -63,8 +68,7 @@ export function createWindowManager() {
       const { windows, workspace } = get()
       const existing = options.singleInstance && taskbarWindow(windows, options.applicationId)
       if (existing) {
-        if (existing.minimized) set({ windows: raise(windows, { ...existing, minimized: false }) })
-        else get().focus(existing.id)
+        get().restoreAndFocus(existing.id)
         return existing.id
       }
 
@@ -90,18 +94,23 @@ export function createWindowManager() {
     },
 
     activateTaskbar: (options) => {
-      const { windows, launch, focus, minimize } = get()
+      const { windows, launch, restoreAndFocus, minimize } = get()
       const window = taskbarWindow(windows, options.applicationId)
       if (!window) launch(options)
-      else if (window.minimized) set({ windows: raise(windows, { ...window, minimized: false }) })
       else if (activeWindow(windows)?.id === window.id) minimize(window.id)
-      else focus(window.id)
+      else restoreAndFocus(window.id)
     },
 
     focus: (id) => set((state) => {
       const window = state.windows.find((candidate) => candidate.id === id)
       if (!window || window.minimized || activeWindow(state.windows)?.id === id) return state
       return { windows: raise(state.windows, window) }
+    }),
+
+    restoreAndFocus: (id) => set((state) => {
+      const window = state.windows.find((candidate) => candidate.id === id)
+      if (!window || activeWindow(state.windows)?.id === id) return state
+      return { windows: raise(state.windows, { ...window, minimized: false }) }
     }),
 
     minimize: (id) => set((state) => ({
@@ -116,10 +125,33 @@ export function createWindowManager() {
       interaction: state.interaction?.windowId === id ? null : state.interaction,
     })),
 
-    close: (id) => set((state) => ({
-      windows: state.windows.filter((window) => window.id !== id),
-      interaction: state.interaction?.windowId === id ? null : state.interaction,
-    })),
+    close: (id) => set((state) => {
+      const snapshot = state.showDesktopIds?.filter((windowId) => windowId !== id)
+      return {
+        windows: state.windows.filter((window) => window.id !== id),
+        interaction: state.interaction?.windowId === id ? null : state.interaction,
+        showDesktopIds: snapshot?.length ? snapshot : null,
+      }
+    }),
+
+    toggleShowDesktop: () => set((state) => {
+      if (state.showDesktopIds) {
+        const restore = new Set(state.showDesktopIds)
+        return {
+          windows: state.windows.map((window) => restore.has(window.id) ? { ...window, minimized: false } : window),
+          showDesktopIds: null,
+        }
+      }
+      const visible = state.windows.filter((window) => !window.minimized)
+      if (!visible.length) return state
+      return {
+        windows: state.windows.map((window) => window.minimized ? window : { ...window, minimized: true }),
+        showDesktopIds: visible.map(({ id }) => id),
+        interaction: null,
+      }
+    }),
+
+    resetSession: () => set({ windows: [], interaction: null, showDesktopIds: null }),
 
     beginInteraction: (id) => {
       const { windows, interaction } = get()

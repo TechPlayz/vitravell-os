@@ -1,9 +1,6 @@
-import type { GlassTint, MaterialPreviewSettings } from '../types/material'
+import type { FrameAppearance, GlassTint } from '../types/material'
 
-export const previewDefaults: MaterialPreviewSettings = {
-  tint: 'slate',
-  appearance: 'active',
-}
+export const previewDefaults = { appearance: 'active' as FrameAppearance }
 
 export const glassTints: ReadonlyArray<{ value: GlassTint; label: string }> = [
   { value: 'slate', label: 'Slate' },

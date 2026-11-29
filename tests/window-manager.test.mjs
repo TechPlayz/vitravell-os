@@ -9,7 +9,7 @@ const vite = await createServer({
   appType: 'custom',
   cacheDir: 'node_modules/.vite-phase-03-tests',
   optimizeDeps: { noDiscovery: true },
-  server: { middlewareMode: true, watch: null, hmr: false },
+  server: { middlewareMode: true, watch: null, hmr: false, ws: false },
 })
 after(() => vite.close())
 

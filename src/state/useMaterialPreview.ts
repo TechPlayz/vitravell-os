@@ -1,16 +1,15 @@
 import { create } from 'zustand'
 import { previewDefaults } from '../system/materialPreview'
-import type { MaterialPreviewSettings } from '../types/material'
+import type { FrameAppearance } from '../types/material'
 
-interface MaterialPreviewState extends MaterialPreviewSettings {
-  setAppearance: (appearance: MaterialPreviewSettings['appearance']) => void
-  setTint: (tint: MaterialPreviewSettings['tint']) => void
+interface MaterialPreviewState {
+  appearance: FrameAppearance
+  setAppearance: (appearance: FrameAppearance) => void
   reset: () => void
 }
 
 export const useMaterialPreview = create<MaterialPreviewState>()((set) => ({
-  ...previewDefaults,
+  appearance: previewDefaults.appearance,
   setAppearance: (appearance) => set({ appearance }),
-  setTint: (tint) => set({ tint }),
-  reset: () => set(previewDefaults),
+  reset: () => set({ appearance: previewDefaults.appearance }),
 }))

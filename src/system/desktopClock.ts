@@ -18,3 +18,7 @@ const dateFormat = new Intl.DateTimeFormat('en-GB', {
 export function formatDesktopClock(now: Date) {
   return { time: clockFormat.format(now), date: dateFormat.format(now) }
 }
+
+export function readDesktopTime() {
+  return new Date()
+}

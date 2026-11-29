@@ -10,7 +10,7 @@ Use slate, pine, and warm amber drawn from natural light, stone, water, and foli
 
 - Build glass depth from a tinted backdrop, controlled blur and saturation, directional specular highlights, a reflective inner edge, and distinct inner and outer shadows.
 - Give active frames stronger reflections and a deeper shadow. Reduce saturation, reflection, and shadow on inactive frames while keeping title text readable. Keep keyboard focus visible when window chrome receives it.
-- Use denser variants of the shared environmental glass for the bottom taskbar and desktop context menu. Keep application content on an opaque, readable surface.
+- Use denser variants of the shared environmental glass for the taskbar, Start menu, context menu, and tray flyouts. Keep lists and application content on opaque, readable surfaces.
 - Keep frame corners moderate and controls nearly square. The baseline frame radius is 9 px, the control radius is 4 px, and content controls are 29 px high.
 - Use a compact, explicit Arial-based sans-serif stack. The baseline is 13 px for UI text and 12 px for tactile controls. Use weight and spacing to distinguish labels from values.
 - Use changes in light, border, and shadow for hover and press. Selected and disabled controls retain distinct states. Reserve a visible outline for keyboard focus.
@@ -20,6 +20,8 @@ Use slate, pine, and warm amber drawn from natural light, stone, water, and foli
 Define shared values in `src/design/tokens.css`. Use `src/design/materials.css` for the reusable glass base, window variants, menu and taskbar presets, content surfaces, and tactile controls. Consume the shared typography, spacing, radii, control dimensions, duration, and easing tokens in component styles. Use the glass tokens for tint, alpha, blur, saturation, reflections, and shadows. Use the content and control tokens for surfaces and interaction states.
 
 Gradients must describe material, reflected light, illumination, or depth. Keep highlights subtle. Preserve readability when backdrop filtering is unavailable. Keep window transitions short and disable them under CSS reduced motion. Use a restrained rectangular overlay for snap targets.
+
+Anchor Start to the launcher and keep its two columns compact. Use a light application list and glass profile column. Keep tray controls rectangular, align flyouts to their taskbar anchors, and limit each surface to one backdrop filter. Thumbnail artwork should represent the app without mounting a second copy.
 
 ## Prohibited patterns
 

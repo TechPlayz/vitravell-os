@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <defs>
+    <linearGradient id="glass" x2=".75" y2="1">
+      <stop stop-color="#d7eeeb"/>
+      <stop offset=".5" stop-color="#638e92"/>
+      <stop offset="1" stop-color="#294b57"/>
+    </linearGradient>
+    <linearGradient id="profile" x2=".35" y2="1">
+      <stop stop-color="#f3f4df"/>
+      <stop offset="1" stop-color="#91b3b6"/>
+    </linearGradient>
+  </defs>
+  <path d="M7 3h34l4 4v34l-4 4H7l-4-4V7z" fill="url(#glass)" stroke="#24434d"/>
+  <path d="M7 4h34l3 3M4 8v32" fill="none" stroke="#f3f9eb" opacity=".87"/>
+  <path d="M7 8h34v16C27 23 17 27 7 32z" fill="#e3f4e7" opacity=".2"/>
+  <circle cx="24" cy="17" r="7" fill="url(#profile)" stroke="#456d76"/>
+  <path d="M10 37c1-8 6-13 14-13s13 5 14 13l-2 2H12z" fill="url(#profile)" stroke="#456d76"/>
+  <path d="M13 36c2-6 5-10 11-10" fill="none" stroke="#f0f2df" stroke-linecap="round"/>
+</svg>

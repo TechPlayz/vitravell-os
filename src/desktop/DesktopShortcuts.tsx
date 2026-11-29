@@ -1,23 +1,17 @@
 import { LockKeyhole } from 'lucide-react'
-import { windowApplications } from '../applications/windowApplications'
+import { applications, launchApplication } from '../applications/applicationRegistry'
 import { useDesktopShell } from '../state/useDesktopShell'
-import { windowManager } from '../state/useWindowManager'
-import { desktopShortcuts } from '../system/desktopShortcuts'
-import type { DesktopShortcutId } from '../system/desktopShortcuts'
 
 export function DesktopShortcuts() {
   const { selectedShortcut, selectShortcut } = useDesktopShell()
 
-  function openShortcut(id: DesktopShortcutId) {
-    const application = windowApplications[id]
-    if (!application) return
-    selectShortcut(id)
-    windowManager.getState().launch(application.options)
+  function openShortcut(id: string) {
+    if (launchApplication(id)) selectShortcut(id)
   }
 
   return (
     <ul className="desktop-shortcuts" aria-label="Desktop shortcuts">
-      {desktopShortcuts.map(({ id, label, icon, available }) => (
+      {applications.filter((app) => app.desktop).map(({ id, name: label, icon, available }) => (
         <li key={id}>
           <button
             type="button"
