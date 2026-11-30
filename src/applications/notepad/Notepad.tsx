@@ -1,17 +1,18 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { FocusEvent, KeyboardEvent, MouseEvent } from 'react'
 import { windowManager } from '../../state/useWindowManager'
 import { WindowFrame } from '../../windows/WindowFrame'
 import type { ManagedFrameProps } from '../../windows/WindowFrame'
 import { cursorPosition, documentLimit, editDocument, findNext, newHistory, readDraft, redoDocument, replaceMatches, saveDraft, undoDocument } from './document'
+import { FileDialog } from '../explorer/FileDialog'
+import { filesystem, filesystemError } from '../../system/filesystem/filesystem'
+import type { Entry, FileRevision } from '../../system/filesystem/model'
+import { useFilesystemVersion } from '../../system/filesystem/useFilesystemVersion'
 
-type DiscardAction = 'new' | 'load' | 'close'
+type DiscardAction = 'new' | 'load' | 'close' | 'open' | { fileId: string }
 
 export function NotepadWindow(props: ManagedFrameProps) {
-  return <WindowFrame {...props}><Notepad windowId={props.window.id} /></WindowFrame>
-}
-
-function Notepad({ windowId }: { windowId: string }) {
+  const windowId = props.window.id
   const [draft, setDraft] = useState(readDraft)
   const [saved, setSaved] = useState(draft ?? '')
   const [history, setHistory] = useState(() => newHistory(saved))
@@ -22,6 +23,13 @@ function Notepad({ windowId }: { windowId: string }) {
   const [replacement, setReplacement] = useState('')
   const [notice, setNotice] = useState('')
   const [pending, setPending] = useState<DiscardAction | null>(null)
+  const [dialog, setDialog] = useState<'open' | 'save' | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [file, setFile] = useState<Entry | null>(null)
+  const [observed, setObserved] = useState<Entry | null>(null)
+  const [fileWarning, setFileWarning] = useState('')
+  const version = useFilesystemVersion()
+  const handledRequest = useRef<number | null>(null)
   const editor = useRef<HTMLTextAreaElement>(null)
   const findInput = useRef<HTMLInputElement>(null)
   const cancelButton = useRef<HTMLButtonElement>(null)
@@ -31,10 +39,39 @@ function Notepad({ windowId }: { windowId: string }) {
   const { line, column } = cursorPosition(text, offset)
 
   useLayoutEffect(() => windowManager.getState().guardClose(windowId, () => {
+    if (busy || dialog || pending) return false
     if (!dirty) return true
     setPending('close')
     return false
-  }), [dirty, windowId])
+  }), [busy, dialog, dirty, pending, windowId])
+
+  useEffect(() => {
+    const request = props.window.launchRequest
+    if (!request?.data.fileId || handledRequest.current === request.sequence || busy || dialog || pending) return
+    handledRequest.current = request.sequence
+    if (dirty) setPending({ fileId: request.data.fileId })
+    else void openRequestedFile(request.data.fileId)
+  }, [props.window.launchRequest, busy, dialog, dirty, pending])
+
+  useEffect(() => {
+    if (!file) return
+    let stale = false
+    filesystem.readFile(file.id).then((entry) => {
+      if (stale) return
+      setObserved(entry)
+      setFileWarning(entry.revision === file.revision ? '' : 'The file changed on the virtual disk. Reopen it or use Save As.')
+    }).catch(() => {
+      if (stale) return
+      setObserved(null)
+      setFileWarning('The original file is unavailable. Use Save As to keep this text.')
+    })
+    return () => { stale = true }
+  }, [file, version])
+
+  useEffect(() => {
+    const label = file ? `${(observed ?? file).name} — Notepad` : 'Untitled — Notepad'
+    windowManager.getState().setTitle(windowId, dirty ? `* ${label}` : label)
+  }, [dirty, file, observed, windowId])
 
   useLayoutEffect(() => {
     if (pending) cancelButton.current?.focus({ preventScroll: true })
@@ -62,12 +99,23 @@ function Notepad({ windowId }: { windowId: string }) {
       windowManager.getState().close(windowId, true)
       return
     }
+    setPending(null)
+    if (typeof action === 'object') {
+      void openRequestedFile(action.fileId)
+      return
+    }
+    if (action === 'open') {
+      setDialog('open')
+      return
+    }
     const value = action === 'load' ? draft ?? '' : ''
+    setFile(null)
+    setObserved(null)
+    setFileWarning('')
     setSaved(value)
     setHistory(newHistory(value))
     selection.current = { start: 0, end: 0 }
     setNotice(action === 'load' ? 'Saved draft loaded.' : '')
-    setPending(null)
   }
 
   function request(action: DiscardAction) {
@@ -80,14 +128,58 @@ function Notepad({ windowId }: { windowId: string }) {
     window.requestAnimationFrame(() => editor.current?.focus({ preventScroll: true }))
   }
 
-  function save() {
+  function saveBrowserDraft() {
     if (!saveDraft(text)) {
       setNotice('Draft could not be saved. Your changes are still open.')
       return
     }
-    setSaved(text)
+    if (!file) setSaved(text)
     setDraft(text)
     setNotice('Browser draft saved.')
+  }
+
+  async function openFile(id: string) {
+    const entry = await filesystem.readFile(id)
+    const value = entry.content ?? ''
+    setFile(entry)
+    setObserved(entry)
+    setFileWarning('')
+    setSaved(value)
+    setHistory(newHistory(value))
+    setOffset(0)
+    setNotice('')
+    setDialog(null)
+  }
+
+  async function openRequestedFile(id: string) {
+    setBusy(true)
+    try { await openFile(id) }
+    catch (failure) { setNotice(filesystemError(failure)) }
+    finally { setBusy(false) }
+  }
+
+  function savedFile(entry: Entry) {
+    setFile(entry)
+    setObserved(entry)
+    setSaved(text)
+    setFileWarning('')
+    setNotice('Saved to the virtual disk.')
+    setDialog(null)
+  }
+
+  async function saveVirtualFile() {
+    if (!file) {
+      setDialog('save')
+      return
+    }
+    setBusy(true)
+    try { savedFile(await filesystem.updateFile(file, text)) }
+    catch (failure) { setNotice(filesystemError(failure)) }
+    finally { setBusy(false) }
+  }
+
+  async function saveAs(parentId: string, name: string, overwrite?: FileRevision) {
+    savedFile(await filesystem.saveAs(parentId, name, text, overwrite))
   }
 
   function search(replace: boolean) {
@@ -127,17 +219,19 @@ function Notepad({ windowId }: { windowId: string }) {
   }
 
   return (
+    <WindowFrame {...props} contentModal={!!dialog || !!pending || busy}>
     <div className="native-app notepad">
-      <div className="notepad__body" inert={pending !== null}>
+      <div className="notepad__body" inert={!!pending || !!dialog || busy}>
         <div className="app-menubar" aria-label="Notepad menus">
           <details onClick={closeMenuOnCommand} onBlur={closeMenuOnBlur} onKeyDown={closeMenuOnEscape}>
             <summary>File</summary>
             <div className="app-menu">
               <button type="button" onClick={() => request('new')}>New document</button>
-              <button type="button" onClick={save}>Save browser draft</button>
+              <button type="button" onClick={() => request('open')}>Open…</button>
+              <button type="button" onClick={() => void saveVirtualFile()}>Save</button>
+              <button type="button" onClick={() => setDialog('save')}>Save As…</button>
+              <button type="button" onClick={saveBrowserDraft}>Save browser draft</button>
               <button type="button" disabled={draft === null} onClick={() => request('load')}>Load browser draft</button>
-              <button type="button" disabled>Open file</button>
-              <button type="button" disabled>Save file</button>
             </div>
           </details>
           <details onClick={closeMenuOnCommand} onBlur={closeMenuOnBlur} onKeyDown={closeMenuOnEscape}>
@@ -163,7 +257,7 @@ function Notepad({ windowId }: { windowId: string }) {
             <button type="button" className="control-tactile" onClick={() => { setFinding(false); editor.current?.focus() }}>Done</button>
           </div>
         )}
-        <textarea ref={editor} aria-label="Document text" data-window-autofocus={pending ? undefined : ''}
+        <textarea ref={editor} aria-label="Document text" data-window-autofocus={pending || dialog || busy ? undefined : ''}
           autoComplete="off" spellCheck={false} maxLength={documentLimit} wrap={wrap ? 'soft' : 'off'} value={text}
           onChange={(event) => {
             const value = event.currentTarget.value
@@ -181,10 +275,11 @@ function Notepad({ windowId }: { windowId: string }) {
             }
           }} />
         <footer className="app-status" aria-label="Document status">
-          <span>{dirty ? 'Unsaved changes' : 'Browser draft workspace'}</span>
+          <span>{dirty ? 'Unsaved changes' : file ? 'Virtual disk document' : 'Browser draft workspace'}</span>
           <span>Ln {line}, Col {column}</span><span>{text.length} chars</span>
         </footer>
         {notice && <div className="notepad__notice" role="status">{notice}</div>}
+        {fileWarning && <div className="notepad__notice file-error" role="alert">{fileWarning}</div>}
       </div>
       {pending && (
         <div className="notepad__scrim">
@@ -198,7 +293,11 @@ function Notepad({ windowId }: { windowId: string }) {
           </div>
         </div>
       )}
+      {dialog && <FileDialog mode={dialog} initialFolder={observed?.parentId ?? 'documents'}
+        suggestedName={observed?.name ?? file?.name} onOpen={openFile} onSave={saveAs} onCancel={() => setDialog(null)} />}
+      {busy && <div className="notepad__scrim"><div className="notepad__confirm" role="status">Working with the virtual disk…</div></div>}
     </div>
+    </WindowFrame>
   )
 }
 

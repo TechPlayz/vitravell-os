@@ -18,4 +18,6 @@ test('production serves only local assets and excludes browser profiling from th
   assert.doesNotMatch(script, /navigator\.(?:connection|userAgent|clipboard)|getEntriesByType\(|getDisplayMedia|showOpenFilePicker|showSaveFilePicker|sendBeacon|new WebSocket|localStorage\.clear/)
   assert.match(script, /vitravell-appearance-v1/)
   assert.match(script, /vitravell-notepad-draft-v1/)
+  assert.match(script, /vitravell-filesystem-v1/)
+  assert.doesNotMatch(script, /showDirectoryPicker|requestPermission|navigator\.storage|deleteDatabase\(/)
 })

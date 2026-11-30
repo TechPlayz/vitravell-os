@@ -13,6 +13,7 @@
 - Virtual applications may execute only project-defined behavior. Never evaluate user input as JavaScript, HTML, shell commands, or executable expressions. Render supplied text as text.
 - Bundle runtime assets locally. Never introduce external runtime connections, remote fonts, CDN assets, or external embeds. Keep production content security policy separate from development HMR.
 - Do not place personal information in source, fixtures, logs, generated assets, or diagnostics. Access only explicit Vitravell storage keys and never clear unrelated browser storage.
+- Keep virtual file operations behind the IndexedDB filesystem service. Prohibit host file inputs, drag-and-drop import, native file and directory pickers, downloads, host path discovery, and executable file content. Keep the file clipboard limited to virtual IDs in app memory.
 - Never adapt the interface automatically to the host theme, username, locale, or appearance. Apply the explicit project theme.
 - All displayed users, folders, documents, applications, wallpapers, settings, and other system data must be fictional, created for Vitravell, or explicitly provided by the developer. Future filesystem features must operate in a sandboxed browser virtual filesystem with browser-controlled storage.
 

@@ -17,13 +17,14 @@ export interface ManagedFrameProps {
 interface WindowFrameProps extends ManagedFrameProps {
   appearance?: FrameAppearance
   tint?: GlassTint
+  contentModal?: boolean
   onKeyDown?: KeyboardEventHandler<HTMLElement>
   children: ReactNode
 }
 
 const resizeEdges: ResizeEdge[] = ['n', 'ne', 'e', 'se', 's', 'sw', 'w', 'nw']
 
-export function WindowFrame({ window, active, stack, appearance, tint, children, onKeyDown }: WindowFrameProps) {
+export function WindowFrame({ window, active, stack, appearance, tint, children, onKeyDown, contentModal }: WindowFrameProps) {
   const titleId = useId()
   const workspace = useWindowManager((state) => state.workspace)
   const interacting = useWindowManager((state) => state.interaction?.windowId === window.id)
@@ -57,6 +58,7 @@ export function WindowFrame({ window, active, stack, appearance, tint, children,
     >
       <header
         className="window__titlebar"
+        inert={contentModal}
         onPointerDown={(event) => pointer.start(event)}
         onDoubleClick={pointer.toggleMaximize}
       >
@@ -71,7 +73,7 @@ export function WindowFrame({ window, active, stack, appearance, tint, children,
         </div>
       </header>
       <div className="window__content material-content">{children}</div>
-      {!maximized && resizeEdges.map((edge) => (
+      {!maximized && !contentModal && resizeEdges.map((edge) => (
         <div
           key={edge}
           className="window__resize"

@@ -9,7 +9,7 @@ import { useDesktopShell } from '../state/useDesktopShell'
 const destinations = [
   { applicationId: 'computer', Icon: Monitor },
   { applicationId: 'documents', Icon: FolderOpen },
-  { label: 'Pictures', Icon: Image },
+  { applicationId: 'pictures', Icon: Image },
   { label: 'Settings', Icon: Settings },
   { applicationId: 'about', label: 'Help', Icon: HelpCircle },
 ]

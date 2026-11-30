@@ -25,6 +25,8 @@ Anchor Start to the launcher and keep its two columns compact. Use a light appli
 
 Use shared window chrome for native applications. Notepad uses traditional menus and a plain paper-like editor. Calculator pairs a recessed numerical display with tactile keys. Terminal uses a dark slate content surface and a restrained monospace stack. About uses a compact information layout and local branding.
 
+Explorer uses a compact navigation strip, fixed virtual locations, and an opaque scrollable file pane. Reuse folder and document artwork in file dialogs. Keep selection easy to distinguish and show destructive confirmations inside the parent window.
+
 ## Prohibited patterns
 
 - Generic AI-generated SaaS styling, generic shadcn-style interfaces, dashboard cards, and landing-page sections.

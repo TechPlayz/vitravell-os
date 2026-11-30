@@ -186,7 +186,7 @@ test('shell renders the original shortcuts, pin and UTC clock', async () => {
   const { Desktop } = await vite.ssrLoadModule('/src/desktop/Desktop.tsx')
   const { formatDesktopClock } = await vite.ssrLoadModule('/src/system/desktopClock.ts')
   const html = renderToStaticMarkup(createElement(Desktop))
-  for (const label of ['Computer (unavailable)', 'Documents (unavailable)', 'Recycle Bin (unavailable)', 'Material Preview', 'System tray', 'UTC']) {
+  for (const label of ['Computer', 'Documents', 'Recycle Bin', 'Material Preview', 'System tray', 'UTC']) {
     assert(html.includes(label), label)
   }
   assert.match(html, /data-running="false"/)

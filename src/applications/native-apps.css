@@ -151,6 +151,7 @@
 .terminal__output { flex: 1; min-block-size: 0; overflow: auto; padding: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .terminal__prompt { display: flex; flex: none; gap: 5px; padding: 6px 8px; border-block-start: 1px solid #3f5e64; background: #21373e; }
 .terminal__prompt span { flex: none; color: #b4cfc6; }
+.terminal__location { max-inline-size: 65%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .terminal__prompt input { flex: 1; min-inline-size: 0; border: 0; background: transparent; color: inherit; font: inherit; }
 .terminal input:focus-visible,
 .terminal__output:focus-visible { outline-color: var(--focus-on-glass); }

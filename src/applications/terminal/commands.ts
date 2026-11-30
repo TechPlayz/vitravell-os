@@ -12,6 +12,16 @@ const help = [
   'history  Show this terminal session’s commands',
   'about    Show project information',
   'exit     Close the virtual terminal',
+  'pwd      Show the current virtual folder',
+  'ls       List virtual folder contents',
+  'cd       Change virtual directory',
+  'mkdir    Create a virtual folder',
+  'touch    Create an empty text file',
+  'cat      Print a virtual text file',
+  'tree     Show a limited folder tree',
+  'cp       Copy a virtual entry',
+  'mv       Move or rename a virtual entry',
+  'rm       Move a virtual entry to the Recycle Bin',
 ]
 
 type TerminalResult = { kind: 'output'; lines: string[] } | { kind: 'clear' | 'exit' }

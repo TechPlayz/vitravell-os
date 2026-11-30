@@ -18,7 +18,7 @@ The shell divides the viewport into a workspace and a 49 px taskbar. The workspa
 
 ## Window management
 
-The application registry defines display names, descriptions, icons, categories, availability, default and minimum window sizes, launch behavior, desktop shortcuts, and pinning. Start, search, desktop shortcuts, and the taskbar use the same records. Available apps supply a frame adapter and may supply a static thumbnail. The manager consumes launch specifications without depending on the registry. Material Preview, Notepad, Calculator, Terminal, and About are single-instance applications. Start's Help entry opens About Vitravell.
+The registry defines metadata for Start, search, desktop shortcuts, and the taskbar. Windowed apps supply a frame adapter and optional thumbnail. Computer, Documents, Pictures, and Recycle Bin route to locations in one Explorer window. The manager consumes sequenced launch requests without depending on the registry. Notepad accepts a virtual file ID and updates its title as that file changes.
 
 The Zustand manager keeps an ordered window list. Each record has an ID, application ID, title, normal bounds, minimum size, display mode, and minimized state. Stack order comes from the list and the last non-minimized window is active. Current bounds come from the normal bounds or the active snap mode and the measured workspace. A smaller workspace temporarily caps size and position. Side snapping uses exactly half of the workspace and may take precedence over a preferred minimum size on narrow viewports.
 
@@ -36,11 +36,17 @@ The calendar uses UTC date arithmetic and the same fixed English display format 
 
 - Notepad maintains a bounded, window-local edit history and plain-text search. It offers one explicitly saved browser-local draft. The window manager's close guard handles unsaved changes from both window chrome and taskbar previews. Confirmed virtual restart already provides a shared data-loss confirmation.
 - Calculator uses an explicit arithmetic reducer and focused keyboard input. Terminal dispatches a fixed command list, keeps command history in memory, and uses the registry and UTC clock for project information. About uses static project metadata.
-- App components remain mounted during minimize and Show Desktop. Closing Calculator or Terminal ends their in-memory state. Notepad reloads its saved draft when reopened.
+- App components remain mounted during minimize and Show Desktop. Closing Calculator or Terminal ends their in-memory state. When launched without a virtual document, Notepad loads its separate browser draft.
 
-## Planned virtual filesystem
+## Virtual filesystem
 
-A later phase can introduce a virtual filesystem service that resolves virtual paths and manages a fictional directory tree. Applications will talk to that service through browser-local APIs. IndexedDB is a candidate for persistence under the app's origin. Virtual paths must never resolve to host files or use host filesystem permissions. See [PRIVACY.md](PRIVACY.md).
+`src/system/filesystem/model.ts` handles paths, names, hierarchy, revisions, limits, and recycling. `filesystem.ts` adapts the model to IndexedDB database `vitravell-filesystem-v1`, schema version 1. The `entries` store is keyed by stable ID and `metadata` holds the next-ID counter. Initial folders and sample texts are seeded only during schema creation. Future migrations belong in the version upgrade handler.
+
+Each operation reads a bounded snapshot. Writes commit record changes and the ID counter in one transaction, which serializes overlapping writes across tabs. Notepad checks file revisions and rechecks the destination before overwrite. Same-origin BroadcastChannel signals invalidate open views. Focus and Refresh also reread the disk.
+
+The disk recognizes `V:/`, root-relative paths, and paths relative to a virtual directory ID. Names are normalized and compared case-insensitively. The seven initial folders are protected so shortcuts remain valid. Soft deletion detaches a recycled root and records its original parent ID and path, while descendants stay attached. Restore refuses collisions and can target the disk root. Explorer confirms permanent deletion.
+
+Explorer provides navigation, recursive filename search, icon and details views, multi-selection, and file operations. Reusable Open and Save As dialogs use the same service. Notepad keeps the previous browser-local draft separate from virtual files and alerts on deleted files or conflicting edits. Terminal's allowlisted file commands resolve paths within the same transactions. Virtual Restart preserves the disk and clears the file clipboard, which stores only IDs and copy/cut mode in Zustand memory. See [PRIVACY.md](PRIVACY.md).
 
 ## Development
 

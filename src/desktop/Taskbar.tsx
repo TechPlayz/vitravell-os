@@ -1,7 +1,7 @@
 ﻿import { Bell, PanelBottom, SlidersHorizontal } from 'lucide-react'
 import { useShallow } from 'zustand/react/shallow'
-import { applications, launchApplication, launchOptions } from '../applications/applicationRegistry'
-import type { Application } from '../applications/applicationRegistry'
+import { applications, isWindowApplication, launchApplication, launchOptions } from '../applications/applicationRegistry'
+import type { WindowApplication } from '../applications/applicationRegistry'
 import launcherIcon from '../assets/icons/vitravell.svg'
 import { useNotifications } from '../state/useNotifications'
 import { activeWindow, taskbarWindow, useWindowManager, windowManager } from '../state/useWindowManager'
@@ -42,7 +42,7 @@ export function Taskbar({ overlays, disabled }: { overlays: DesktopOverlays; dis
       </button>
       <div className="taskbar__apps" role="group" aria-label="Taskbar applications">
         {applications.map((app) => (
-          app.available && (app.taskbarPin || runningApps.includes(app.id))
+          isWindowApplication(app) && (app.taskbarPin || runningApps.includes(app.id))
             ? <TaskbarApplication key={app.id} application={app} overlays={overlays} />
             : null
         ))}
@@ -74,7 +74,7 @@ export function Taskbar({ overlays, disabled }: { overlays: DesktopOverlays; dis
   )
 }
 
-function TaskbarApplication({ application, overlays }: { application: Extract<Application, { available: true }>; overlays: DesktopOverlays }) {
+function TaskbarApplication({ application, overlays }: { application: WindowApplication; overlays: DesktopOverlays }) {
   const { id, name, icon } = application
   const active = useWindowManager((state) => activeWindow(state.windows)?.applicationId === id)
   const status = useWindowManager((state) => taskbarWindow(state.windows, id)?.minimized)

@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from 'react'
 import type { RefObject } from 'react'
-import { getApplication } from '../applications/applicationRegistry'
+import { getApplication, isWindowApplication } from '../applications/applicationRegistry'
 import { activeWindow, useWindowManager, windowManager } from '../state/useWindowManager'
 import { snapBounds } from './windowGeometry'
 
@@ -51,7 +51,7 @@ export function WindowLayer({ workspaceRef }: { workspaceRef: RefObject<HTMLDivE
       <div className="window-layer__windows">
         {stacking.map(({ window, stack }) => {
           const application = getApplication(window.applicationId)
-          if (!application?.available) return null
+          if (!application || !isWindowApplication(application)) return null
           return <application.Frame key={window.id} window={window} stack={stack} active={window.id === activeId} />
         })}
       </div>

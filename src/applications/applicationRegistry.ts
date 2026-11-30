@@ -7,6 +7,7 @@ import notepad from '../assets/icons/notepad.svg'
 import calculator from '../assets/icons/calculator.svg'
 import terminal from '../assets/icons/terminal.svg'
 import about from '../assets/icons/about.svg'
+import explorer from '../assets/icons/explorer.svg'
 import { useDesktopShell } from '../state/useDesktopShell'
 import { windowManager } from '../state/useWindowManager'
 import type { Size, WindowLaunchOptions } from '../types/window'
@@ -16,6 +17,7 @@ import { NotepadWindow } from './notepad/Notepad'
 import { CalculatorWindow } from './calculator/Calculator'
 import { TerminalWindow } from './terminal/Terminal'
 import { AboutWindow } from './about/About'
+import { ExplorerWindow } from './explorer/Explorer'
 import './native-apps.css'
 
 interface ApplicationEntry {
@@ -33,15 +35,16 @@ interface ApplicationEntry {
 
 export type Application = ApplicationEntry & (
   | { available: false }
+  | { available: true; destination: string }
   | { available: true; singleInstance: boolean; Frame: ComponentType<ManagedFrameProps>; Preview?: ComponentType }
 )
 
 const standardSize = { size: { width: 512, height: 320 }, minimumSize: { width: 280, height: 208 } }
 
 export const applications: readonly Application[] = [
-  { id: 'computer', name: 'Computer', description: 'Virtual drives and locations', icon: computer, category: 'System', available: false, desktop: true, ...standardSize },
-  { id: 'documents', name: 'Documents', description: 'Virtual documents', icon: documents, category: 'Folders', available: false, desktop: true, ...standardSize },
-  { id: 'recycle-bin', name: 'Recycle Bin', description: 'Deleted virtual items', icon: recycleBin, category: 'System', available: false, desktop: true, ...standardSize },
+  { id: 'computer', name: 'Computer', description: 'Virtual drives and locations', icon: computer, category: 'System', available: true, desktop: true, destination: 'disk', ...standardSize },
+  { id: 'documents', name: 'Documents', description: 'Virtual documents', icon: documents, category: 'Folders', available: true, desktop: true, destination: 'documents', ...standardSize },
+  { id: 'recycle-bin', name: 'Recycle Bin', description: 'Deleted virtual items', icon: recycleBin, category: 'System', available: true, desktop: true, destination: 'recycle-bin', ...standardSize },
   {
     id: 'material-preview', name: 'Material Preview', description: 'Preview window glass and tint',
     icon: materialPreview, category: 'Utilities', available: true,
@@ -69,6 +72,12 @@ export const applications: readonly Application[] = [
     icon: about, category: 'System', available: true, singleInstance: true,
     size: { width: 370, height: 258 }, minimumSize: { width: 270, height: 225 }, Frame: AboutWindow,
   },
+  {
+    id: 'explorer', name: 'File Explorer', description: 'Browse virtual files on Vitravell Disk',
+    icon: explorer, category: 'System', available: true, singleInstance: true,
+    size: { width: 760, height: 470 }, minimumSize: { width: 370, height: 280 }, Frame: ExplorerWindow,
+  },
+  { id: 'pictures', name: 'Pictures', description: 'Virtual pictures folder', icon: explorer, category: 'Folders', available: true, destination: 'pictures', ...standardSize },
 ]
 
 export function getApplication(id: string) {
@@ -83,17 +92,27 @@ export function findApplications(query: string) {
   }).sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0)
 }
 
-export function launchOptions(app: Extract<Application, { available: true }>): WindowLaunchOptions {
+export type WindowApplication = Extract<Application, { Frame: ComponentType<ManagedFrameProps> }>
+
+export function isWindowApplication(app: Application): app is WindowApplication {
+  return 'Frame' in app
+}
+
+export function launchOptions(app: WindowApplication): WindowLaunchOptions {
   return {
     applicationId: app.id, title: app.name, size: app.size,
     minimumSize: app.minimumSize, singleInstance: app.singleInstance,
   }
 }
 
-export function launchApplication(id: string) {
+export function launchApplication(id: string, data?: Readonly<Record<string, string>>) {
   const app = getApplication(id)
   if (!app?.available) return
-  const windowId = windowManager.getState().launch(launchOptions(app))
+  const target = 'destination' in app ? getApplication('explorer') : app
+  if (!target || !isWindowApplication(target)) return
+  const windowId = windowManager.getState().launch({
+    ...launchOptions(target), data: 'destination' in app ? { location: app.destination } : data,
+  })
   useDesktopShell.getState().recordLaunch(id)
   return windowId
 }

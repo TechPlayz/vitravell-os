@@ -27,12 +27,12 @@ test('the registry supplies all shortcuts and search excludes unavailable apps f
   assert.equal(new Set(applications.map(({ id }) => id)).size, applications.length)
   assert.deepEqual(applications.filter((app) => app.desktop).map(({ id }) => id), ['computer', 'documents', 'recycle-bin', 'material-preview'])
   assert.deepEqual(findApplications('').map(({ name }) => name), [
-    'About Vitravell', 'Calculator', 'Computer', 'Documents', 'Material Preview', 'Notepad', 'Recycle Bin', 'Vitravell Terminal',
+    'About Vitravell', 'Calculator', 'Computer', 'Documents', 'File Explorer', 'Material Preview', 'Notepad', 'Pictures', 'Recycle Bin', 'Vitravell Terminal',
   ])
   assert.equal(findApplications('GLASS utilities')[0].id, 'material-preview')
   assert.deepEqual(findApplications('external search'), [])
   restartVirtualSession()
-  assert.equal(launchApplication('computer'), undefined)
+  assert.equal(launchApplication('unavailable-test-app'), undefined)
   assert.deepEqual(useDesktopShell.getState().recentApps, [])
   const id = launchApplication('material-preview')
   assert.equal(launchApplication('material-preview'), id)
@@ -165,7 +165,7 @@ test('panels render their keyboard targets, controls, and static representation'
   const { MaterialPreviewThumbnail } = await load('applications/material-preview/MaterialPreview.tsx')
   const render = (component) => renderToStaticMarkup(createElement(component))
   const start = render(StartMenu)
-  for (const text of ['Pinned', 'Recently launched', 'Material Preview', 'All Applications', 'Guest', 'Computer (unavailable)', 'Search applications', 'Lock Vitravell', 'Restart Vitravell']) {
+  for (const text of ['Pinned', 'Recently launched', 'Material Preview', 'All Applications', 'Guest', 'Computer', 'Search applications', 'Lock Vitravell', 'Restart Vitravell']) {
     assert(start.includes(text), text)
   }
   assert.equal(nextStartIndex(-1, 3, 1), 0)

@@ -20,6 +20,7 @@ export interface WindowLaunchOptions {
   size: Size
   minimumSize: Size
   singleInstance?: boolean
+  data?: Readonly<Record<string, string>>
 }
 
 export interface ManagedWindow {
@@ -30,4 +31,5 @@ export interface ManagedWindow {
   minimumSize: Size
   mode: WindowMode
   minimized: boolean
+  launchRequest?: { sequence: number; data: Readonly<Record<string, string>> }
 }

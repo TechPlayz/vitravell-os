@@ -18,6 +18,7 @@ interface WindowManagerState {
   launch: (options: WindowLaunchOptions) => string
   activateTaskbar: (options: WindowLaunchOptions) => void
   focus: (id: string) => void
+  setTitle: (id: string, title: string) => void
   restoreAndFocus: (id: string) => void
   minimize: (id: string) => void
   toggleMaximize: (id: string) => void
@@ -53,6 +54,7 @@ function raise(windows: ManagedWindow[], window: ManagedWindow) {
 
 export function createWindowManager() {
   let nextId = 0
+  let nextRequest = 0
   const closeGuards = new Map<string, () => boolean>()
   return createStore<WindowManagerState>()((set, get) => ({
     workspace: { width: 0, height: 0 },
@@ -69,7 +71,12 @@ export function createWindowManager() {
     launch: (options) => {
       const { windows, workspace } = get()
       const existing = options.singleInstance && taskbarWindow(windows, options.applicationId)
+      const launchRequest = options.data ? { sequence: ++nextRequest, data: options.data } : undefined
       if (existing) {
+        if (launchRequest) {
+          set({ windows: raise(windows, { ...existing, minimized: false, launchRequest }) })
+          return existing.id
+        }
         get().restoreAndFocus(existing.id)
         return existing.id
       }
@@ -90,6 +97,7 @@ export function createWindowManager() {
         },
         mode: 'normal',
         minimized: false,
+        launchRequest,
       }
       set({ windows: [...windows, window] })
       return window.id
@@ -107,6 +115,12 @@ export function createWindowManager() {
       const window = state.windows.find((candidate) => candidate.id === id)
       if (!window || window.minimized || activeWindow(state.windows)?.id === id) return state
       return { windows: raise(state.windows, window) }
+    }),
+
+    setTitle: (id, title) => set((state) => {
+      const entry = state.windows.find((window) => window.id === id)
+      if (!entry || entry.title === title) return state
+      return { windows: state.windows.map((window) => window === entry ? { ...window, title } : window) }
     }),
 
     restoreAndFocus: (id) => set((state) => {

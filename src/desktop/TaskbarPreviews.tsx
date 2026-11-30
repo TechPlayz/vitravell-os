@@ -1,6 +1,6 @@
 import { X } from 'lucide-react'
 import { useShallow } from 'zustand/react/shallow'
-import { getApplication } from '../applications/applicationRegistry'
+import { getApplication, isWindowApplication } from '../applications/applicationRegistry'
 import { useWindowManager, windowManager } from '../state/useWindowManager'
 
 export function TaskbarPreviews({ applicationId, onFocus, onEmpty }: {
@@ -10,7 +10,7 @@ export function TaskbarPreviews({ applicationId, onFocus, onEmpty }: {
 }) {
   const windows = useWindowManager(useShallow((state) => state.windows.filter((window) => window.applicationId === applicationId)))
   const app = getApplication(applicationId)
-  if (!app?.available) return null
+  if (!app || !isWindowApplication(app)) return null
   const { Preview } = app
 
   return (

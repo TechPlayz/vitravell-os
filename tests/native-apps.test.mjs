@@ -89,7 +89,7 @@ test('Terminal handles the allowlist and returns markup and shell-like text as p
   assert.match(command('date').lines[0], /\d{2}:\d{2} UTC$/)
   assert.match(command('version').lines[0], /^Vitravell OS \d+\.\d+\.\d+$/)
   assert.match(command('about').lines[1], /virtual desktop/)
-  assert.equal(command('help').lines.length, 10)
+  assert.equal(command('help').lines.length, 20)
 })
 
 test('native windows share stacking, close guards, focus, minimization and session restart', () => {
